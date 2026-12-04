@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, Link } from 'react-router-dom';
 import {
   LayoutDashboard,
   Server,
@@ -12,16 +12,71 @@ import {
   Terminal,
   X
 } from 'lucide-react';
+import { cn } from '../utils/cn';
 
 export default function Sidebar({ serverCount = 0, alertCount = 0, isOpen = false, onClose = () => {} }) {
-  const navItems = [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+  const primaryNav = [
+    { name: 'Overview', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Servers', path: '/servers', icon: Server, badge: serverCount > 0 ? serverCount : null },
-    { name: 'Alerts', path: '/alerts', icon: Bell, badge: alertCount > 0 ? alertCount : null, badgeColor: 'bg-rose-500' },
-    { name: 'AI Assistant', path: '/ai-assistant', icon: Sparkles, highlight: true },
-    { name: 'Audit Logs', path: '/audit', icon: ShieldCheck },
+    {
+      name: 'Alerts & Incidents',
+      path: '/alerts',
+      icon: Bell,
+      badge: alertCount > 0 ? alertCount : null,
+      badgeAlert: true,
+    },
+    { name: 'AI Diagnostics', path: '/ai-assistant', icon: Sparkles },
+  ];
+
+  const systemNav = [
+    { name: 'Audit Log', path: '/audit', icon: ShieldCheck },
     { name: 'Settings', path: '/settings', icon: Settings },
   ];
+
+  const renderNavLink = (item) => {
+    const Icon = item.icon;
+    return (
+      <NavLink
+        key={item.path}
+        to={item.path}
+        onClick={onClose}
+        className={({ isActive }) =>
+          cn(
+            'group flex items-center justify-between px-3 py-2 rounded-md text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/50',
+            isActive
+              ? 'bg-subtle text-fg border border-line shadow-surface'
+              : 'text-fg-secondary hover:text-fg hover:bg-subtle/70 border border-transparent'
+          )
+        }
+      >
+        {({ isActive }) => (
+          <>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Icon
+                className={cn(
+                  'w-4 h-4 shrink-0 transition-colors',
+                  isActive ? 'text-fg' : 'text-fg-muted group-hover:text-fg-secondary'
+                )}
+              />
+              <span className="truncate">{item.name}</span>
+            </div>
+            {item.badge !== null && item.badge !== undefined && (
+              <span
+                className={cn(
+                  'text-[11px] font-mono tabular-nums font-semibold px-1.5 py-0.5 rounded-md leading-none',
+                  item.badgeAlert
+                    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25'
+                    : 'bg-muted text-fg-secondary'
+                )}
+              >
+                {item.badge}
+              </span>
+            )}
+          </>
+        )}
+      </NavLink>
+    );
+  };
 
   return (
     <>
@@ -29,105 +84,87 @@ export default function Sidebar({ serverCount = 0, alertCount = 0, isOpen = fals
       {isOpen && (
         <div
           onClick={onClose}
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden transition-opacity"
+          className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-40 md:hidden transition-opacity"
         />
       )}
 
       {/* Sidebar Drawer (Mobile slide-in, Desktop permanent static) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-dark-950 border-r border-slate-800/80 flex flex-col shrink-0 min-h-screen transition-transform duration-300 md:static md:translate-x-0 ${
-          isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
-        }`}
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 w-60 bg-surface border-r border-line flex flex-col shrink-0 min-h-screen transition-transform duration-200 ease-out md:static md:translate-x-0',
+          isOpen ? 'translate-x-0 shadow-popover' : '-translate-x-full'
+        )}
       >
         {/* Brand Header */}
-        <div className="h-16 px-6 flex items-center justify-between border-b border-slate-800/80">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-600 to-accent-cyan flex items-center justify-center shadow-lg shadow-brand-500/20">
-              <Terminal className="w-4 h-4 text-white" />
+        <div className="h-14 px-4 flex items-center justify-between border-b border-line">
+          <Link to="/dashboard" onClick={onClose} className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-md bg-primary text-primary-fg flex items-center justify-center shrink-0">
+              <Terminal className="w-3.5 h-3.5" />
             </div>
-            <div>
-              <span className="text-base font-bold tracking-tight text-white flex items-center gap-1.5">
-                Agent<span className="text-brand-400">Ops</span>
+            <div className="min-w-0">
+              <span className="text-sm font-semibold tracking-tight text-fg block leading-none">
+                AgentOps
               </span>
-              <span className="text-[10px] uppercase font-mono tracking-wider text-slate-500 block leading-none">
-                Infrastructure AI
+              <span className="text-[10px] font-mono text-fg-muted block mt-0.5 leading-none">
+                Ops Console
               </span>
             </div>
-          </div>
+          </Link>
 
-          {/* Close Button on Mobile Drawer */}
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close menu"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white md:hidden hover:bg-dark-850"
+            aria-label="Close navigation menu"
+            className="p-1.5 rounded-md text-fg-muted hover:text-fg hover:bg-subtle md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/50"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Quick Action Button */}
-        <div className="p-4">
+        {/* Primary Action */}
+        <div className="p-3">
           <NavLink
             to="/servers/new"
             onClick={onClose}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-md shadow-brand-600/20 transition-all active:scale-95"
+            className="w-full h-9 flex items-center justify-center gap-2 px-3 rounded-md bg-primary text-primary-fg hover:opacity-90 text-xs font-medium shadow-surface transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/50"
           >
-            <Plus className="w-4 h-4" />
-            <span>Add New Server</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>Connect Server</span>
           </NavLink>
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-all ${
-                    isActive
-                      ? 'bg-dark-800 text-white shadow-sm border border-slate-700/60'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-dark-850'
-                  } ${item.highlight ? 'hover:text-brand-300' : ''}`
-                }
-              >
-                <div className="flex items-center gap-3">
-                  <Icon className={`w-4 h-4 ${item.highlight ? 'text-brand-400' : ''}`} />
-                  <span>{item.name}</span>
-                </div>
-                {item.badge !== null && item.badge !== undefined && (
-                  <span
-                    className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-full text-white ${
-                      item.badgeColor || 'bg-dark-700'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </NavLink>
-            );
-          })}
+        <nav className="flex-1 px-3 py-1 space-y-5 overflow-y-auto" aria-label="Primary navigation">
+          <div className="space-y-0.5">
+            <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
+              Operations
+            </div>
+            {primaryNav.map(renderNavLink)}
+          </div>
+
+          <div className="space-y-0.5">
+            <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-fg-muted">
+              Administration
+            </div>
+            {systemNav.map(renderNavLink)}
+          </div>
         </nav>
 
-        {/* External Docs Link & Version */}
-        <div className="p-4 border-t border-slate-800/80 space-y-2">
+        {/* Footer Docs Link & Version */}
+        <div className="p-3 border-t border-line space-y-1.5">
           <a
             href="/api/v1/docs"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 hover:bg-dark-850 transition-colors"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-fg-secondary hover:text-fg hover:bg-subtle transition-colors"
           >
-            <FileText className="w-4 h-4 text-slate-500" />
-            <span>REST API OpenAPI Spec</span>
+            <FileText className="w-3.5 h-3.5 text-fg-muted" />
+            <span>OpenAPI Reference</span>
           </a>
 
-          <div className="px-3 pt-2 flex items-center justify-between text-[11px] text-slate-500 font-mono">
-            <span>AgentOps Core</span>
-            <span className="text-emerald-500 font-semibold">v1.0.0</span>
+          <div className="px-3 pt-1 flex items-center justify-between text-[11px] text-fg-muted font-mono">
+            <span>AgentOps</span>
+            <span className="text-signal font-medium">v2.0</span>
           </div>
         </div>
       </aside>

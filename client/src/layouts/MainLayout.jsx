@@ -31,8 +31,8 @@ export default function MainLayout() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-dark-900 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-signal border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -43,17 +43,17 @@ export default function MainLayout() {
 
   // Derive title from pathname
   const path = location.pathname;
-  let title = 'Infrastructure Dashboard';
+  let title = 'Infrastructure Overview';
   if (path.startsWith('/servers/new')) title = 'Connect Remote Server';
-  else if (path.startsWith('/servers/')) title = 'Server Telemetry Details';
-  else if (path === '/servers') title = 'Managed Linux Servers';
-  else if (path === '/alerts') title = 'Active Alerts & Thresholds';
-  else if (path === '/ai-assistant') title = 'AI Troubleshooting Assistant';
-  else if (path === '/audit') title = 'Security & Audit Trail';
-  else if (path === '/settings') title = 'Organization & Monitoring Settings';
+  else if (path.startsWith('/servers/')) title = 'Server Telemetry';
+  else if (path === '/servers') title = 'Managed Servers';
+  else if (path === '/alerts') title = 'Alerts & Incidents';
+  else if (path === '/ai-assistant') title = 'AI Diagnostics';
+  else if (path === '/audit') title = 'Security Audit Log';
+  else if (path === '/settings') title = 'Settings';
 
   return (
-    <div className="flex h-screen overflow-hidden bg-dark-900 text-slate-100">
+    <div className="flex h-screen overflow-hidden bg-canvas text-fg">
       <Sidebar
         serverCount={serverCount}
         alertCount={alertCount}
@@ -63,9 +63,9 @@ export default function MainLayout() {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <Navbar
           title={title}
-          onToggleMobileSidebar={() => setIsMobileSidebarOpen(prev => !prev)}
+          onToggleMobileSidebar={() => setIsMobileSidebarOpen((prev) => !prev)}
         />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
+        <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7">
           <div className="max-w-7xl mx-auto">
             <Outlet context={{ setServerCount, setAlertCount }} />
           </div>

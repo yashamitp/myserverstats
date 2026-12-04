@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
-import { ShieldCheck, User, Clock, Terminal } from 'lucide-react';
 import { formatDate } from '../utils/formatters';
 
 export default function AuditPage() {
@@ -20,49 +19,51 @@ export default function AuditPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-white tracking-tight">Security Audit Log</h2>
-        <p className="text-xs text-slate-400 mt-1">
-          Immutable event log of server provisioning, credential updates, connection testing, and AI tool invocations.
+        <h2 className="text-lg font-semibold text-fg tracking-tight">Security Audit Log</h2>
+        <p className="text-xs sm:text-sm text-fg-secondary mt-1">
+          Immutable trail of server provisioning, credential changes, connectivity checks, and AI tool executions.
         </p>
       </div>
 
-      <div className="bg-dark-850 border border-slate-800/80 rounded-2xl overflow-hidden shadow-sm">
+      <div className="bg-surface border border-line rounded-lg overflow-hidden shadow-surface">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
-            <thead className="bg-dark-900 text-slate-400 text-[10px] uppercase border-b border-slate-800">
+            <thead className="bg-subtle text-fg-muted text-[10px] uppercase border-b border-line">
               <tr>
-                <th className="py-3 px-4">Timestamp</th>
-                <th className="py-3 px-4">Action</th>
-                <th className="py-3 px-4">Resource</th>
-                <th className="py-3 px-4">Actor</th>
-                <th className="py-3 px-4">Safe Metadata</th>
+                <th className="py-2.5 px-4 font-semibold">Timestamp</th>
+                <th className="py-2.5 px-4 font-semibold">Action</th>
+                <th className="py-2.5 px-4 font-semibold">Resource</th>
+                <th className="py-2.5 px-4 font-semibold">Actor</th>
+                <th className="py-2.5 px-4 font-semibold">Metadata</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/40">
+            <tbody className="divide-y divide-line tabular-nums">
               {isLoading ? (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-slate-500">
+                  <td colSpan={5} className="py-8 text-center text-fg-muted">
                     Loading audit events...
                   </td>
                 </tr>
               ) : events.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="py-8 text-center text-slate-500">
+                  <td colSpan={5} className="py-8 text-center text-fg-muted">
                     No security events recorded yet.
                   </td>
                 </tr>
               ) : (
                 events.map((evt) => (
-                  <tr key={evt._id} className="hover:bg-dark-800/30">
-                    <td className="py-3 px-4 text-slate-400 whitespace-nowrap">{formatDate(evt.timestamp)}</td>
-                    <td className="py-3 px-4 font-semibold text-brand-300">{evt.action}</td>
-                    <td className="py-3 px-4 text-slate-300">
-                      <span className="px-1.5 py-0.5 rounded bg-dark-750 border border-slate-700/40 text-[10px]">
+                  <tr key={evt._id} className="hover:bg-subtle/60 transition-colors">
+                    <td className="py-2.5 px-4 text-fg-secondary whitespace-nowrap">
+                      {formatDate(evt.timestamp)}
+                    </td>
+                    <td className="py-2.5 px-4 font-semibold text-fg">{evt.action}</td>
+                    <td className="py-2.5 px-4">
+                      <span className="px-1.5 py-0.5 rounded bg-subtle border border-line text-fg-secondary text-[10px]">
                         {evt.resourceType}
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-slate-400 truncate max-w-xs">{evt.actorId}</td>
-                    <td className="py-3 px-4 text-slate-400 text-[11px] truncate max-w-xs">
+                    <td className="py-2.5 px-4 text-fg-secondary truncate max-w-xs">{evt.actorId}</td>
+                    <td className="py-2.5 px-4 text-fg-muted text-[11px] truncate max-w-xs">
                       {JSON.stringify(evt.metadata || {})}
                     </td>
                   </tr>

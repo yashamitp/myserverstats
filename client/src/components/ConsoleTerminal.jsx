@@ -313,19 +313,19 @@ export default function ConsoleTerminal({ server }) {
   }, []);
 
   return (
-    <div className="bg-dark-900 border border-slate-800 rounded-xl overflow-hidden flex flex-col shadow-lg">
+    <div className="bg-canvas border border-line rounded-xl overflow-hidden flex flex-col shadow-lg">
       {/* Terminal Toolbar */}
-      <div className="bg-dark-850 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="bg-surface border-b border-line px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
         {/* Left: Server info & status */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <TerminalIcon className="w-4 h-4 text-brand-400" />
-            <span className="font-semibold text-slate-200">{server.name}</span>
-            <span className="text-slate-500 font-mono">({server.hostname})</span>
+            <span className="font-semibold text-fg">{server.name}</span>
+            <span className="text-fg-muted font-mono">({server.hostname})</span>
           </div>
 
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-dark-800">
-            <span className="capitalize text-slate-300">{shellName}</span>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-subtle">
+            <span className="capitalize text-fg-secondary">{shellName}</span>
           </div>
 
           {/* Connection Status Pill */}
@@ -343,7 +343,7 @@ export default function ConsoleTerminal({ server }) {
               </span>
             )}
             {connectionStatus === 'disconnected' && (
-              <span className="text-slate-400 bg-slate-800/60 border border-slate-700/60 px-2.5 py-0.5 rounded-full font-medium">
+              <span className="text-fg-secondary bg-slate-800/60 border border-line-strong px-2.5 py-0.5 rounded-full font-medium">
                 Disconnected
               </span>
             )}
@@ -359,8 +359,8 @@ export default function ConsoleTerminal({ server }) {
         {/* Right: Duration & Actions */}
         <div className="flex items-center gap-2">
           {connectionStatus === 'connected' && (
-            <div className="flex items-center gap-1 text-slate-400 font-mono mr-2">
-              <Clock className="w-3.5 h-3.5 text-slate-500" />
+            <div className="flex items-center gap-1 text-fg-secondary font-mono mr-2">
+              <Clock className="w-3.5 h-3.5 text-fg-muted" />
               <span>{formatTimer(durationSec)}</span>
             </div>
           )}
@@ -379,7 +379,7 @@ export default function ConsoleTerminal({ server }) {
               type="button"
               onClick={startSession}
               disabled={connectionStatus === 'connecting'}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white transition-colors font-medium shadow-sm disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:opacity-90 text-primary-fg transition-colors font-medium shadow-sm disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${connectionStatus === 'connecting' ? 'animate-spin' : ''}`} />
               <span>{connectionStatus === 'error' ? 'Retry Connection' : 'Connect Session'}</span>
@@ -390,7 +390,7 @@ export default function ConsoleTerminal({ server }) {
             type="button"
             onClick={copyTerminalSelection}
             title="Copy Selection"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-dark-800 transition-colors"
+            className="p-1.5 rounded-lg text-fg-secondary hover:text-fg hover:bg-subtle transition-colors"
           >
             <Copy className="w-3.5 h-3.5" />
           </button>
@@ -399,7 +399,7 @@ export default function ConsoleTerminal({ server }) {
             type="button"
             onClick={clearTerminal}
             title="Clear Terminal Screen"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-dark-800 transition-colors"
+            className="p-1.5 rounded-lg text-fg-secondary hover:text-fg hover:bg-subtle transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -421,7 +421,7 @@ export default function ConsoleTerminal({ server }) {
       />
 
       {/* Terminal Security Notice Footer */}
-      <div className="bg-dark-850/80 border-t border-slate-800 px-4 py-2 flex items-center justify-between text-[11px] text-slate-500">
+      <div className="bg-surface/80 border-t border-line px-4 py-2 flex items-center justify-between text-[11px] text-fg-muted">
         <div className="flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
           <span>Encrypted PTY Channel • Server-side credentials • Host key verified</span>

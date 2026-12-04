@@ -248,21 +248,21 @@ export default function ServerDetailsPage() {
     return (
       <div className="py-12 text-center">
         <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <span className="text-xs text-slate-400 font-mono">Loading server telemetry...</span>
+        <span className="text-xs text-fg-secondary font-mono">Loading server telemetry...</span>
       </div>
     );
   }
 
   if (errorMsg && !server) {
     return (
-      <div className="p-8 bg-dark-850 border border-slate-800 rounded-xl text-center">
+      <div className="p-8 bg-surface border border-line rounded-xl text-center">
         <AlertCircle className="w-8 h-8 text-rose-400 mx-auto mb-2" />
-        <h3 className="text-sm font-semibold text-white">Server Not Found</h3>
-        <p className="text-xs text-slate-400 mt-1">{errorMsg}</p>
+        <h3 className="text-sm font-semibold text-fg">Server Not Found</h3>
+        <p className="text-xs text-fg-secondary mt-1">{errorMsg}</p>
         <button
           type="button"
           onClick={() => navigate('/dashboard')}
-          className="mt-4 px-4 py-2 rounded-lg bg-dark-750 text-xs font-semibold text-slate-200"
+          className="mt-4 px-4 py-2 rounded-lg bg-subtle text-xs font-semibold text-fg"
         >
           Return to Dashboard
         </button>
@@ -300,56 +300,56 @@ export default function ServerDetailsPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner / Compact Header */}
-      <div className="bg-dark-850 border border-slate-800/80 rounded-2xl p-4 sm:p-6 shadow-sm">
+      <div className="bg-surface border border-line rounded-lg p-4 sm:p-5 shadow-surface">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-3">
-              <h2 className="text-xl font-bold text-white tracking-tight">{server.name}</h2>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="text-lg font-semibold text-fg tracking-tight">{server.name}</h2>
               <StatusBadge status={currentStatus} />
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs font-mono text-slate-400">
-              <span className="text-slate-300">{server.hostname}:{server.port || 22}</span>
-              <span>•</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs font-mono text-fg-muted">
+              <span className="text-fg-secondary">{server.hostname}:{server.port || 22}</span>
+              <span>·</span>
               <span className="capitalize">{server.os?.distroName || server.os?.distro || 'Ubuntu'}</span>
-              <span>•</span>
+              <span>·</span>
               <span>Kernel: {server.os?.kernel || (server.os?.distro === 'windows' ? 'NT' : 'Linux')}</span>
-              <span>•</span>
+              <span>·</span>
               <span>Arch: {server.os?.arch || 'x86_64'}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="text-right text-xs font-mono text-slate-400 hidden sm:block">
-              <div>Uptime: <span className="text-slate-200">{uptimeSeconds ? formatDuration(uptimeSeconds) : 'Unknown'}</span></div>
-              <div className="text-[11px] text-slate-500">Updated {formatTimeAgo(lastContactTime)}</div>
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="text-right text-xs font-mono tabular-nums text-fg-muted hidden sm:block mr-1">
+              <div>Uptime: <span className="text-fg">{uptimeSeconds ? formatDuration(uptimeSeconds) : 'Unknown'}</span></div>
+              <div className="text-[11px]">Updated {formatTimeAgo(lastContactTime)}</div>
             </div>
 
             <button
               type="button"
               onClick={handleManualRefresh}
               disabled={isRefreshing}
-              className="p-2 sm:p-2.5 rounded-xl bg-dark-750 hover:bg-dark-700 disabled:opacity-50 text-slate-200 border border-slate-700/60 shadow-sm transition-colors flex items-center gap-1.5 sm:gap-2 text-xs font-semibold"
+              className="h-8 px-3 rounded-md bg-surface hover:bg-subtle disabled:opacity-50 text-fg border border-line shadow-surface transition-colors flex items-center gap-1.5 text-xs font-medium"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-brand-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-signal' : ''}`} />
               <span className="hidden xs:inline">{isRefreshing ? 'Polling...' : 'Refresh'}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsEditModalOpen(true)}
-              title="Edit VM Host & Credentials"
-              className="p-2 sm:p-2.5 rounded-xl bg-dark-750 hover:bg-dark-700 text-slate-200 hover:text-brand-300 border border-slate-700/60 shadow-sm transition-colors flex items-center gap-1.5 sm:gap-2 text-xs font-semibold"
+              title="Edit Host & Credentials"
+              className="h-8 px-3 rounded-md bg-surface hover:bg-subtle text-fg border border-line shadow-surface transition-colors flex items-center gap-1.5 text-xs font-medium"
             >
               <Edit2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Edit VM</span>
+              <span className="hidden sm:inline">Edit</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsDeleteModalOpen(true)}
               title="Delete Server"
-              className="p-2 sm:p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 shadow-sm transition-colors flex items-center gap-1.5 sm:gap-2 text-xs font-semibold"
+              className="h-8 px-3 rounded-md bg-rose-500/10 hover:bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/25 transition-colors flex items-center gap-1.5 text-xs font-medium"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Delete</span>
@@ -358,7 +358,7 @@ export default function ServerDetailsPage() {
         </div>
 
         {/* Tab Navigation Bar */}
-        <div className="mt-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-800/80 pt-3 -mx-2 px-2 sm:mx-0 sm:px-0">
+        <div className="mt-5 flex items-center gap-1 overflow-x-auto no-scrollbar border-t border-line pt-3 -mx-2 px-2 sm:mx-0 sm:px-0">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -367,11 +367,11 @@ export default function ServerDetailsPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors shrink-0 ${
                   isActive
-                    ? 'bg-brand-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-dark-800'
-                } ${tab.highlight && !isActive ? 'text-brand-400 hover:text-brand-300' : ''}`}
+                    ? 'bg-primary text-primary-fg shadow-surface'
+                    : 'text-fg-secondary hover:text-fg hover:bg-subtle'
+                }`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 <span>{tab.label}</span>
@@ -462,34 +462,34 @@ export default function ServerDetailsPage() {
             domain={[0, 100]}
           />
 
-          <div className="bg-dark-850 border border-slate-800/80 rounded-xl p-5 shadow-sm space-y-4">
-            <h3 className="text-sm font-semibold text-white">CPU Profile & Load Average</h3>
+          <div className="bg-surface border border-line rounded-xl p-5 shadow-sm space-y-4">
+            <h3 className="text-sm font-semibold text-fg">CPU Profile & Load Average</h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
-              <div className="p-3 bg-dark-900 rounded-lg border border-slate-800">
-                <span className="text-slate-500 block">1-Min Load Average:</span>
-                <span className="text-base font-bold text-white">{currentMetrics?.cpu?.loadAvg?.[0] ?? '--'}</span>
+              <div className="p-3 bg-canvas rounded-lg border border-line">
+                <span className="text-fg-muted block">1-Min Load Average:</span>
+                <span className="text-base font-bold text-fg">{currentMetrics?.cpu?.loadAvg?.[0] ?? '--'}</span>
               </div>
-              <div className="p-3 bg-dark-900 rounded-lg border border-slate-800">
-                <span className="text-slate-500 block">5-Min Load Average:</span>
-                <span className="text-base font-bold text-white">{currentMetrics?.cpu?.loadAvg?.[1] ?? '--'}</span>
+              <div className="p-3 bg-canvas rounded-lg border border-line">
+                <span className="text-fg-muted block">5-Min Load Average:</span>
+                <span className="text-base font-bold text-fg">{currentMetrics?.cpu?.loadAvg?.[1] ?? '--'}</span>
               </div>
-              <div className="p-3 bg-dark-900 rounded-lg border border-slate-800">
-                <span className="text-slate-500 block">15-Min Load Average:</span>
-                <span className="text-base font-bold text-white">{currentMetrics?.cpu?.loadAvg?.[2] ?? '--'}</span>
+              <div className="p-3 bg-canvas rounded-lg border border-line">
+                <span className="text-fg-muted block">15-Min Load Average:</span>
+                <span className="text-base font-bold text-fg">{currentMetrics?.cpu?.loadAvg?.[2] ?? '--'}</span>
               </div>
             </div>
 
             {currentMetrics?.cpu?.perCore && currentMetrics.cpu.perCore.length > 0 && (
-              <div className="pt-4 border-t border-slate-800">
-                <h4 className="text-xs font-semibold text-slate-300 mb-3">Per-Core Utilization</h4>
+              <div className="pt-4 border-t border-line">
+                <h4 className="text-xs font-semibold text-fg-secondary mb-3">Per-Core Utilization</h4>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {currentMetrics.cpu.perCore.map((coreUsage, idx) => (
-                    <div key={idx} className="p-2.5 bg-dark-900 rounded-lg border border-slate-800">
-                      <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                    <div key={idx} className="p-2.5 bg-canvas rounded-lg border border-line">
+                      <div className="flex items-center justify-between text-[11px] font-mono text-fg-secondary">
                         <span>Core #{idx}</span>
-                        <span className="text-white font-semibold">{coreUsage}%</span>
+                        <span className="text-fg font-semibold">{coreUsage}%</span>
                       </div>
-                      <div className="w-full bg-dark-750 rounded-full h-1 mt-2 overflow-hidden">
+                      <div className="w-full bg-subtle rounded-full h-1 mt-2 overflow-hidden">
                         <div
                           className="bg-indigo-500 h-full rounded-full transition-all"
                           style={{ width: `${coreUsage}%` }}
@@ -518,23 +518,23 @@ export default function ServerDetailsPage() {
             domain={[0, 100]}
           />
 
-          <div className="bg-dark-850 border border-slate-800/80 rounded-xl p-5 shadow-sm space-y-4">
-            <h3 className="text-sm font-semibold text-white">Physical RAM & Swap Breakdown</h3>
+          <div className="bg-surface border border-line rounded-xl p-5 shadow-sm space-y-4">
+            <h3 className="text-sm font-semibold text-fg">Physical RAM & Swap Breakdown</h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 font-mono text-xs">
-              <div className="p-3 bg-dark-900 rounded-lg border border-slate-800">
-                <span className="text-slate-500 block">Total Memory:</span>
-                <span className="text-sm font-bold text-white">{formatBytes(currentMetrics?.memory?.totalBytes)}</span>
+              <div className="p-3 bg-canvas rounded-lg border border-line">
+                <span className="text-fg-muted block">Total Memory:</span>
+                <span className="text-sm font-bold text-fg">{formatBytes(currentMetrics?.memory?.totalBytes)}</span>
               </div>
-              <div className="p-3 bg-dark-900 rounded-lg border border-slate-800">
-                <span className="text-slate-500 block">Used Memory:</span>
+              <div className="p-3 bg-canvas rounded-lg border border-line">
+                <span className="text-fg-muted block">Used Memory:</span>
                 <span className="text-sm font-bold text-cyan-400">{formatBytes(currentMetrics?.memory?.usedBytes)}</span>
               </div>
-              <div className="p-3 bg-dark-900 rounded-lg border border-slate-800">
-                <span className="text-slate-500 block">Available (Reclaimable):</span>
+              <div className="p-3 bg-canvas rounded-lg border border-line">
+                <span className="text-fg-muted block">Available (Reclaimable):</span>
                 <span className="text-sm font-bold text-emerald-400">{formatBytes(currentMetrics?.memory?.availableBytes)}</span>
               </div>
-              <div className="p-3 bg-dark-900 rounded-lg border border-slate-800">
-                <span className="text-slate-500 block">Swap Usage:</span>
+              <div className="p-3 bg-canvas rounded-lg border border-line">
+                <span className="text-fg-muted block">Swap Usage:</span>
                 <span className="text-sm font-bold text-amber-400">
                   {currentMetrics?.memory?.swapPercent ?? 0}% ({formatBytes(currentMetrics?.memory?.swapUsedBytes)})
                 </span>
@@ -546,25 +546,25 @@ export default function ServerDetailsPage() {
 
       {/* Tab 4: DISK */}
       {activeTab === 'disk' && (
-        <div className="bg-dark-850 border border-slate-800/80 rounded-xl p-6 shadow-sm space-y-4">
-          <h3 className="text-sm font-semibold text-white">Mounted Filesystem Partitions</h3>
+        <div className="bg-surface border border-line rounded-xl p-6 shadow-sm space-y-4">
+          <h3 className="text-sm font-semibold text-fg">Mounted Filesystem Partitions</h3>
           {diskMounts.length === 0 ? (
-            <p className="text-xs text-slate-500">No disk partition telemetry collected yet.</p>
+            <p className="text-xs text-fg-muted">No disk partition telemetry collected yet.</p>
           ) : (
             <div className="space-y-4 font-mono text-xs">
               {diskMounts.map((mount) => (
-                <div key={mount.mount} className="p-4 bg-dark-900 rounded-xl border border-slate-800">
+                <div key={mount.mount} className="p-4 bg-canvas rounded-xl border border-line">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                     <div>
-                      <span className="font-bold text-white text-sm">{mount.mount}</span>
-                      <span className="text-slate-500 text-[11px] ml-2 font-sans">({mount.filesystem})</span>
+                      <span className="font-bold text-fg text-sm">{mount.mount}</span>
+                      <span className="text-fg-muted text-[11px] ml-2 font-sans">({mount.filesystem})</span>
                     </div>
-                    <div className="text-slate-300 text-xs">
-                      <span className="font-bold text-white">{formatBytes(mount.usedBytes)}</span> used of{' '}
-                      <span className="font-bold text-white">{formatBytes(mount.totalBytes)}</span> ({mount.usagePercent}%)
+                    <div className="text-fg-secondary text-xs">
+                      <span className="font-bold text-fg">{formatBytes(mount.usedBytes)}</span> used of{' '}
+                      <span className="font-bold text-fg">{formatBytes(mount.totalBytes)}</span> ({mount.usagePercent}%)
                     </div>
                   </div>
-                  <div className="w-full bg-dark-750 rounded-full h-2 overflow-hidden">
+                  <div className="w-full bg-subtle rounded-full h-2 overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${
                         mount.usagePercent > 85 ? 'bg-rose-500' : mount.usagePercent > 70 ? 'bg-amber-400' : 'bg-emerald-500'
@@ -581,14 +581,14 @@ export default function ServerDetailsPage() {
 
       {/* Tab 5: NETWORK */}
       {activeTab === 'network' && (
-        <div className="bg-dark-850 border border-slate-800/80 rounded-xl p-6 shadow-sm space-y-4">
-          <h3 className="text-sm font-semibold text-white">Network Interfaces Throughput</h3>
+        <div className="bg-surface border border-line rounded-xl p-6 shadow-sm space-y-4">
+          <h3 className="text-sm font-semibold text-fg">Network Interfaces Throughput</h3>
           {networkIfaces.length === 0 ? (
-            <p className="text-xs text-slate-500">No network interface telemetry collected yet.</p>
+            <p className="text-xs text-fg-muted">No network interface telemetry collected yet.</p>
           ) : (
             <div className="overflow-x-auto font-mono text-xs">
               <table className="w-full text-left">
-                <thead className="bg-dark-900/60 text-slate-400 text-[10px] uppercase border-b border-slate-800">
+                <thead className="bg-canvas/60 text-fg-secondary text-[10px] uppercase border-b border-line">
                   <tr>
                     <th className="py-2.5 px-3">Interface</th>
                     <th className="py-2.5 px-3">Rx Rate</th>
@@ -598,19 +598,19 @@ export default function ServerDetailsPage() {
                     <th className="py-2.5 px-3">Errors / Drops</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/40">
+                <tbody className="divide-y divide-line">
                   {networkIfaces.map((iface) => (
-                    <tr key={iface.interface} className="hover:bg-dark-800/30">
-                      <td className="py-2.5 px-3 font-bold text-white">{iface.interface}</td>
+                    <tr key={iface.interface} className="hover:bg-subtle/30">
+                      <td className="py-2.5 px-3 font-bold text-fg">{iface.interface}</td>
                       <td className="py-2.5 px-3 text-cyan-400 font-semibold">
                         {formatBytes(iface.rxRateBytesPerSec || 0)}/s
                       </td>
                       <td className="py-2.5 px-3 text-indigo-400 font-semibold">
                         {formatBytes(iface.txRateBytesPerSec || 0)}/s
                       </td>
-                      <td className="py-2.5 px-3 text-slate-300">{formatBytes(iface.rxBytes)}</td>
-                      <td className="py-2.5 px-3 text-slate-300">{formatBytes(iface.txBytes)}</td>
-                      <td className="py-2.5 px-3 text-slate-400">
+                      <td className="py-2.5 px-3 text-fg-secondary">{formatBytes(iface.rxBytes)}</td>
+                      <td className="py-2.5 px-3 text-fg-secondary">{formatBytes(iface.txBytes)}</td>
+                      <td className="py-2.5 px-3 text-fg-secondary">
                         {iface.errors || 0} err / {iface.dropped || 0} drop
                       </td>
                     </tr>
@@ -662,13 +662,13 @@ export default function ServerDetailsPage() {
       {/* Tab 10: AI ASSISTANT */}
       {activeTab === 'ai' && (
         <div className="space-y-6">
-          <div className="bg-dark-850 border border-slate-800/80 rounded-2xl p-6 shadow-sm space-y-4">
+          <div className="bg-surface border border-line rounded-2xl p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-brand-400" />
               <div>
-                <h3 className="text-sm font-semibold text-white">AI Diagnostic Assistant</h3>
-                <p className="text-xs text-slate-400">
-                  Ask the assistant to investigate problems. It accesses read-only monitoring tools (<code className="text-slate-300 font-mono">top_processes</code>, <code className="text-slate-300 font-mono">recent_logs</code>) to ground its diagnosis in real server measurements.
+                <h3 className="text-sm font-semibold text-fg">AI Diagnostic Assistant</h3>
+                <p className="text-xs text-fg-secondary">
+                  Ask the assistant to investigate problems. It accesses read-only monitoring tools (<code className="text-fg-secondary font-mono">top_processes</code>, <code className="text-fg-secondary font-mono">recent_logs</code>) to ground its diagnosis in real server measurements.
                 </p>
               </div>
             </div>
@@ -685,7 +685,7 @@ export default function ServerDetailsPage() {
                   key={q}
                   type="button"
                   onClick={() => handleAiInvestigate(q)}
-                  className="px-3 py-1.5 rounded-lg bg-dark-900 hover:bg-dark-750 text-slate-300 border border-slate-800 text-xs font-medium transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-canvas hover:bg-subtle text-fg-secondary border border-line text-xs font-medium transition-colors"
                 >
                   {q}
                 </button>
@@ -700,13 +700,13 @@ export default function ServerDetailsPage() {
                   value={aiPrompt}
                   onChange={(e) => setAiPrompt(e.target.value)}
                   placeholder="Ask a question about this server's performance, services, or logs..."
-                  className="w-full p-3 bg-dark-900 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500"
+                  className="w-full p-3 bg-canvas border border-line rounded-xl text-xs text-fg placeholder-fg-muted focus:outline-none focus:border-brand-500"
                 />
                 <button
                   type="button"
                   disabled={isAiLoading || !aiPrompt.trim()}
                   onClick={() => handleAiInvestigate()}
-                  className="absolute right-3 bottom-3 px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-500 disabled:opacity-50 text-white text-xs font-semibold shadow-md shadow-brand-600/20 transition-all flex items-center gap-1.5"
+                  className="absolute right-3 bottom-3 px-4 py-1.5 rounded-lg bg-primary hover:opacity-90 text-primary-fg text-xs font-semibold shadow-md shadow-brand-600/20 transition-all flex items-center gap-1.5"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{isAiLoading ? 'Investigating...' : 'Ask AI'}</span>
@@ -724,38 +724,38 @@ export default function ServerDetailsPage() {
 
           {/* Past Investigations List */}
           <div className="space-y-4">
-            <h4 className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-400">
+            <h4 className="text-xs font-mono font-semibold uppercase tracking-wider text-fg-secondary">
               Investigation Reports ({aiInvestigations.length})
             </h4>
 
             {aiInvestigations.length === 0 ? (
-              <div className="p-8 bg-dark-850 border border-slate-800 rounded-xl text-center text-xs text-slate-500">
+              <div className="p-8 bg-surface border border-line rounded-xl text-center text-xs text-fg-muted">
                 No AI investigations conducted yet for this server.
               </div>
             ) : (
               aiInvestigations.map((inv) => (
-                <div key={inv._id} className="bg-dark-850 border border-slate-800/80 rounded-xl p-5 shadow-sm space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-800/60 pb-2">
+                <div key={inv._id} className="bg-surface border border-line rounded-xl p-5 shadow-sm space-y-3">
+                  <div className="flex items-center justify-between border-b border-line pb-2">
                     <span className="text-xs font-semibold text-brand-300">"{inv.query}"</span>
-                    <span className="text-[11px] font-mono text-slate-500">{formatDate(inv.createdAt)}</span>
+                    <span className="text-[11px] font-mono text-fg-muted">{formatDate(inv.createdAt)}</span>
                   </div>
 
                   {/* Tool execution timeline */}
                   {inv.toolCalls && inv.toolCalls.length > 0 && (
-                    <div className="p-3 bg-dark-900/80 rounded-lg border border-slate-800 text-[11px] font-mono space-y-1">
-                      <span className="text-slate-400 font-semibold block text-[10px] uppercase">Telemetry Inspected by AI:</span>
+                    <div className="p-3 bg-canvas/80 rounded-lg border border-line text-[11px] font-mono space-y-1">
+                      <span className="text-fg-secondary font-semibold block text-[10px] uppercase">Telemetry Inspected by AI:</span>
                       {inv.toolCalls.map((tc, idx) => (
-                        <div key={idx} className="flex items-center gap-2 text-slate-300">
+                        <div key={idx} className="flex items-center gap-2 text-fg-secondary">
                           <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                           <span className="text-brand-400">{tc.tool}</span>
-                          <span className="text-slate-500">({Object.keys(tc.params || {}).join(', ') || 'default params'})</span>
+                          <span className="text-fg-muted">({Object.keys(tc.params || {}).join(', ') || 'default params'})</span>
                         </div>
                       ))}
                     </div>
                   )}
 
                   {/* Final Markdown Summary */}
-                  <div className="text-xs text-slate-200 leading-relaxed whitespace-pre-wrap font-sans bg-dark-900/30 p-4 rounded-lg border border-slate-800/40">
+                  <div className="text-xs text-fg leading-relaxed whitespace-pre-wrap font-sans bg-canvas/30 p-4 rounded-lg border border-line/40">
                     {inv.summary}
                   </div>
                 </div>
@@ -767,51 +767,51 @@ export default function ServerDetailsPage() {
 
       {/* Tab 11: SETTINGS */}
       {activeTab === 'settings' && (
-        <div className="bg-dark-850 border border-slate-800/80 rounded-2xl p-6 shadow-sm space-y-6 max-w-2xl">
-          <h3 className="text-sm font-semibold text-white border-b border-slate-800 pb-3">Server Configuration</h3>
+        <div className="bg-surface border border-line rounded-2xl p-6 shadow-sm space-y-6 max-w-2xl">
+          <h3 className="text-sm font-semibold text-fg border-b border-line pb-3">Server Configuration</h3>
 
           <form onSubmit={handleSaveSettings} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Server Display Name</label>
+              <label className="block text-xs font-medium text-fg-secondary mb-1">Server Display Name</label>
               <input
                 type="text"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="w-full px-3 py-2 bg-dark-900 border border-slate-800 rounded-lg text-xs text-white focus:outline-none focus:border-brand-500"
+                className="w-full px-3 py-2 bg-canvas border border-line rounded-lg text-xs text-fg focus:outline-none focus:border-brand-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Polling Interval (Seconds)</label>
+              <label className="block text-xs font-medium text-fg-secondary mb-1">Polling Interval (Seconds)</label>
               <input
                 type="number"
                 min={5}
                 max={300}
                 value={editInterval}
                 onChange={(e) => setEditInterval(e.target.value)}
-                className="w-full px-3 py-2 bg-dark-900 border border-slate-800 rounded-lg text-xs text-white font-mono focus:outline-none focus:border-brand-500"
+                className="w-full px-3 py-2 bg-canvas border border-line rounded-lg text-xs text-fg font-mono focus:outline-none focus:border-brand-500"
               />
-              <span className="text-[11px] text-slate-500 font-mono mt-1 block">Default: 10 seconds. Range: 5s - 300s.</span>
+              <span className="text-[11px] text-fg-muted font-mono mt-1 block">Default: 10 seconds. Range: 5s - 300s.</span>
             </div>
 
             <button
               type="submit"
               disabled={isSavingSettings}
-              className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-md transition-colors"
+              className="px-4 py-2 rounded-xl bg-primary hover:opacity-90 text-primary-fg text-xs font-semibold shadow-md transition-colors"
             >
               {isSavingSettings ? 'Saving...' : 'Save Configuration'}
             </button>
           </form>
 
           {/* VM Credentials & SSH Access Card */}
-          <div className="pt-6 border-t border-slate-800 space-y-3">
+          <div className="pt-6 border-t border-line space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-1.5">
+                <h4 className="text-xs font-semibold text-fg uppercase tracking-wider flex items-center gap-1.5">
                   <Key className="w-3.5 h-3.5 text-brand-400" />
                   <span>SSH Credentials & Host Parameters</span>
                 </h4>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-fg-secondary mt-0.5">
                   Update IP address, SSH port, username, authentication keys or password.
                 </p>
               </div>
@@ -825,21 +825,21 @@ export default function ServerDetailsPage() {
               </button>
             </div>
 
-            <div className="p-4 bg-dark-900 rounded-xl border border-slate-800 text-xs font-mono space-y-2 text-slate-300">
+            <div className="p-4 bg-canvas rounded-xl border border-line text-xs font-mono space-y-2 text-fg-secondary">
               <div className="flex justify-between">
-                <span className="text-slate-500">Host / IP:</span>
+                <span className="text-fg-muted">Host / IP:</span>
                 <span>{server.hostname}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Port:</span>
+                <span className="text-fg-muted">Port:</span>
                 <span>{server.port || 22}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Username:</span>
+                <span className="text-fg-muted">Username:</span>
                 <span>{server.username || 'agentops'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Auth Method:</span>
+                <span className="text-fg-muted">Auth Method:</span>
                 <span className="capitalize">{server.authMethod === 'key' ? 'SSH Private Key (Encrypted)' : 'Password (Encrypted)'}</span>
               </div>
             </div>
@@ -848,7 +848,7 @@ export default function ServerDetailsPage() {
           {/* Danger Zone: Delete Server */}
           <div className="pt-6 border-t border-rose-500/20">
             <h4 className="text-xs font-bold text-rose-400 uppercase tracking-wider">Danger Zone</h4>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-fg-secondary mt-1">
               Removing this server will permanently revoke monitoring, delete historical telemetry samples, and stop all background collection workers.
             </p>
             <button

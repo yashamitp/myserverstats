@@ -1,53 +1,64 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SignIn, SignUp } from '@clerk/clerk-react';
 import { dark } from '@clerk/themes';
-
-const clerkAppearance = {
-  baseTheme: dark,
-  layout: {
-    socialButtonsPlacement: 'bottom',
-    socialButtonsVariant: 'blockButton',
-    showOptionalFields: false
-  },
-  variables: {
-    colorPrimary: '#6366f1',
-    colorPrimaryHover: '#4f46e5',
-    colorBackground: '#0b0f19',
-    colorInputBackground: '#070a13',
-    colorInputText: '#f8fafc',
-    colorText: '#f8fafc',
-    colorTextSecondary: '#94a3b8',
-    colorNeutral: '#f8fafc',
-    colorBorder: '#334155',
-    borderRadius: '0.75rem',
-    fontSize: '0.875rem'
-  },
-  elements: {
-    rootBox: 'w-full flex justify-center',
-    card: 'bg-dark-900/95 border border-slate-800 shadow-2xl rounded-2xl w-full max-w-md p-6 sm:p-8 backdrop-blur-xl',
-    headerTitle: 'text-white font-bold text-xl tracking-tight text-center',
-    headerSubtitle: 'text-slate-400 text-xs text-center mt-1',
-    socialButtonsBlockButton: 'bg-dark-950 border border-slate-700/80 hover:bg-dark-800 hover:border-slate-600 text-white font-medium text-xs transition-all duration-200 py-2.5 rounded-xl',
-    socialButtonsBlockButtonText: 'text-slate-200 font-medium text-xs',
-    dividerLine: 'bg-slate-800',
-    dividerText: 'text-slate-400 text-[11px] font-semibold uppercase tracking-wider px-2',
-    formFieldLabel: 'text-slate-200 font-semibold text-xs mb-1.5',
-    formFieldInput: 'bg-dark-950 border border-slate-700 text-white placeholder-slate-500 rounded-xl focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm px-3.5 py-2.5 transition-colors',
-    formButtonPrimary: 'bg-brand-600 hover:bg-brand-500 text-white font-semibold text-xs py-3 rounded-xl shadow-lg shadow-brand-600/30 transition-all duration-200 mt-2',
-    footerActionText: 'text-slate-400 text-xs',
-    footerActionLink: 'text-brand-400 hover:text-brand-300 font-semibold text-xs transition-colors ml-1',
-    identityPreviewText: 'text-white text-xs font-medium',
-    identityPreviewEditButton: 'text-brand-400 hover:text-brand-300 text-xs font-medium',
-    formFieldErrorText: 'text-rose-400 text-xs mt-1',
-    alert: 'bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs rounded-xl p-3',
-    otpCodeFieldInput: 'bg-dark-950 border border-slate-700 text-white text-lg font-mono rounded-lg focus:border-brand-500'
-  }
-};
+import { useTheme } from '../contexts/ThemeContext';
 
 export default function AuthPage() {
   const [searchParams] = useSearchParams();
+  const { resolvedTheme } = useTheme();
   const isRegister = searchParams.get('mode') === 'register';
+  const isDark = resolvedTheme === 'dark';
+
+  const clerkAppearance = useMemo(
+    () => ({
+      baseTheme: isDark ? dark : undefined,
+      layout: {
+        socialButtonsPlacement: 'bottom',
+        socialButtonsVariant: 'blockButton',
+        showOptionalFields: false,
+      },
+      variables: {
+        colorPrimary: isDark ? '#FAFAFA' : '#18181B',
+        colorPrimaryHover: isDark ? '#E4E4E7' : '#27272A',
+        colorBackground: isDark ? '#111113' : '#FFFFFF',
+        colorInputBackground: isDark ? '#09090B' : '#FAFAFA',
+        colorInputText: isDark ? '#FAFAFA' : '#09090B',
+        colorText: isDark ? '#FAFAFA' : '#09090B',
+        colorTextSecondary: isDark ? '#A1A1AA' : '#52525B',
+        colorNeutral: isDark ? '#FAFAFA' : '#09090B',
+        colorBorder: isDark ? '#27272A' : '#E4E4E7',
+        borderRadius: '0.5rem',
+        fontSize: '0.875rem',
+      },
+      elements: {
+        rootBox: 'w-full flex justify-center',
+        card: 'bg-surface border border-line shadow-elevated rounded-lg w-full max-w-md p-6 sm:p-7',
+        headerTitle: 'text-fg font-semibold text-lg tracking-tight text-center',
+        headerSubtitle: 'text-fg-secondary text-xs text-center mt-1',
+        socialButtonsBlockButton:
+          'bg-subtle border border-line hover:bg-muted text-fg font-medium text-xs transition-colors py-2.5 rounded-md',
+        socialButtonsBlockButtonText: 'text-fg font-medium text-xs',
+        dividerLine: 'bg-line',
+        dividerText: 'text-fg-muted text-[11px] font-medium uppercase tracking-wider px-2',
+        formFieldLabel: 'text-fg font-medium text-xs mb-1.5',
+        formFieldInput:
+          'bg-canvas border border-line-strong text-fg placeholder-fg-muted rounded-md focus:border-signal focus:ring-1 focus:ring-signal text-sm px-3 py-2 transition-colors',
+        formButtonPrimary:
+          'bg-primary hover:opacity-90 text-primary-fg font-medium text-xs py-2.5 rounded-md transition-opacity mt-2',
+        footerActionText: 'text-fg-secondary text-xs',
+        footerActionLink: 'text-signal hover:opacity-80 font-semibold text-xs ml-1',
+        identityPreviewText: 'text-fg text-xs font-medium',
+        identityPreviewEditButton: 'text-signal text-xs font-medium',
+        formFieldErrorText: 'text-rose-600 dark:text-rose-400 text-xs mt-1',
+        alert:
+          'bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs rounded-md p-3',
+        otpCodeFieldInput:
+          'bg-canvas border border-line-strong text-fg text-lg font-mono rounded-md focus:border-signal',
+      },
+    }),
+    [isDark]
+  );
 
   return (
     <div className="w-full flex justify-center">

@@ -142,15 +142,15 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Aggregate KPI Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <MetricCard
           title="Total Servers"
           value={totalCount}
           subtitle="Registered nodes"
           icon={Server}
-          color="indigo"
+          color="neutral"
         />
         <MetricCard
           title="Online"
@@ -164,7 +164,7 @@ export default function DashboardPage() {
           value={offlineCount}
           subtitle="Unreachable"
           icon={AlertTriangle}
-          color="rose"
+          color={offlineCount > 0 ? 'rose' : 'neutral'}
         />
         <MetricCard
           title="Avg CPU"
@@ -173,7 +173,7 @@ export default function DashboardPage() {
           percent={parseFloat(avgCpu)}
           subtitle="Online nodes"
           icon={Cpu}
-          color="cyan"
+          color="neutral"
         />
         <MetricCard
           title="Avg RAM"
@@ -182,7 +182,7 @@ export default function DashboardPage() {
           percent={parseFloat(avgMem)}
           subtitle="Online nodes"
           icon={Database}
-          color="indigo"
+          color="cyan"
         />
         <MetricCard
           title="Active Alerts"
@@ -194,68 +194,49 @@ export default function DashboardPage() {
       </div>
 
       {/* Main Server Explorer Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1 bg-dark-850 border border-slate-800 p-1 rounded-xl text-xs w-full sm:w-fit overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={() => setStatusFilter('all')}
-            className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap shrink-0 transition-colors ${
-              statusFilter === 'all' ? 'bg-dark-750 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            All Nodes ({totalCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('online')}
-            className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap shrink-0 transition-colors ${
-              statusFilter === 'online' ? 'bg-dark-750 text-emerald-400 shadow-sm' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Online ({onlineCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('offline')}
-            className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap shrink-0 transition-colors ${
-              statusFilter === 'offline' ? 'bg-dark-750 text-rose-400 shadow-sm' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Offline ({offlineCount})
-          </button>
-          {warningCount > 0 && (
+        <div className="flex items-center gap-0.5 bg-subtle border border-line p-1 rounded-md text-xs w-full sm:w-fit overflow-x-auto no-scrollbar">
+          {[
+            { id: 'all', label: `All (${totalCount})` },
+            { id: 'online', label: `Online (${onlineCount})` },
+            { id: 'offline', label: `Offline (${offlineCount})` },
+            ...(warningCount > 0 ? [{ id: 'warning', label: `Warning (${warningCount})` }] : []),
+          ].map((tab) => (
             <button
+              key={tab.id}
               type="button"
-              onClick={() => setStatusFilter('warning')}
-              className={`px-3 py-1.5 rounded-lg font-medium whitespace-nowrap shrink-0 transition-colors ${
-                statusFilter === 'warning' ? 'bg-dark-750 text-amber-400 shadow-sm' : 'text-slate-400 hover:text-slate-200'
+              onClick={() => setStatusFilter(tab.id)}
+              className={`px-3 py-1.5 rounded text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                statusFilter === tab.id
+                  ? 'bg-surface text-fg border border-line shadow-surface'
+                  : 'text-fg-secondary hover:text-fg border border-transparent'
               }`}
             >
-              Warning ({warningCount})
+              {tab.label}
             </button>
-          )}
+          ))}
         </div>
 
         {/* Search & Actions */}
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-fg-muted absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search servers or tags..."
-              className="w-full pl-9 pr-3 py-2 bg-dark-850 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-500"
+              className="w-full h-9 pl-8 pr-3 bg-surface border border-line-strong rounded-md text-xs text-fg placeholder-fg-muted focus:outline-none focus:border-signal"
             />
           </div>
 
           <Link
             to="/servers/new"
-            className="flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-md shadow-brand-600/20 transition-all shrink-0"
+            className="h-9 flex items-center gap-1.5 px-3.5 rounded-md bg-primary text-primary-fg hover:opacity-90 text-xs font-medium shadow-surface transition-opacity shrink-0"
           >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Add Server</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Connect Server</span>
             <span className="sm:hidden">Add</span>
           </Link>
         </div>
@@ -265,11 +246,11 @@ export default function DashboardPage() {
       {totalCount === 0 ? (
         <EmptyState />
       ) : filteredServers.length === 0 ? (
-        <div className="bg-dark-850 border border-slate-800/80 rounded-xl p-12 text-center text-slate-400 text-xs">
-          No servers found matching query "{search}".
+        <div className="bg-surface border border-line rounded-lg p-12 text-center text-fg-secondary text-xs shadow-surface">
+          No servers found matching &ldquo;{search}&rdquo;.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredServers.map((server) => (
             <ServerCard
               key={server._id}
