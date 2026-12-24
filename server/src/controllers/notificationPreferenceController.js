@@ -96,7 +96,9 @@ exports.updatePreferences = async (req, res, next) => {
 
     await prefs.save();
 
-    return success(res, prefs, 'Notification preferences updated successfully');
+    const result = prefs.toObject();
+    if (result.customSmtp) delete result.customSmtp.encryptedPass;
+    return success(res, result, 'Notification preferences updated successfully');
   } catch (err) {
     next(err);
   }

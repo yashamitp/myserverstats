@@ -4,6 +4,16 @@ const MonitoringProfile = require('../models/MonitoringProfile');
 const incidentService = require('./incidentService');
 const logger = require('../config/logger');
 
+function evaluateCondition(value, condition = 'gt', threshold) {
+  switch (condition) {
+    case 'gt': return value >= threshold;
+    case 'lt': return value < threshold;
+    case 'eq': return value === threshold;
+    case 'ne': return value !== threshold;
+    default: return false;
+  }
+}
+
 class AlertService {
   /**
    * Evaluate a fresh metrics snapshot against active rules and monitoring profile for a server
@@ -84,26 +94,26 @@ class AlertService {
           alertType = 'cpu_high';
           resourceKey = 'cpu';
           triggerValue = metrics.cpu.usagePercent || 0;
-          if (triggerValue >= rule.threshold) {
+          if (evaluateCondition(triggerValue, rule.condition, rule.threshold)) {
             isBreached = true;
-            message = `CPU utilization is high at ${triggerValue}% (threshold: ${rule.threshold}%)`;
+            message = `CPU utilization is at ${triggerValue}% (threshold: ${rule.threshold}%)`;
           }
         } else if (rule.metricType === 'memory' && metrics.memory) {
           alertType = 'memory_high';
           resourceKey = 'memory';
           triggerValue = metrics.memory.usagePercent || 0;
-          if (triggerValue >= rule.threshold) {
+          if (evaluateCondition(triggerValue, rule.condition, rule.threshold)) {
             isBreached = true;
-            message = `Memory utilization is high at ${triggerValue}% (threshold: ${rule.threshold}%)`;
+            message = `Memory utilization is at ${triggerValue}% (threshold: ${rule.threshold}%)`;
           }
         } else if (rule.metricType === 'disk' && Array.isArray(metrics.disk)) {
           alertType = 'disk_high';
           const maxDisk = metrics.disk.reduce((max, d) => d.usagePercent > max.usagePercent ? d : max, { usagePercent: 0, mount: '/' });
           resourceKey = maxDisk.mount || '/';
           triggerValue = maxDisk.usagePercent;
-          if (triggerValue >= rule.threshold) {
+          if (evaluateCondition(triggerValue, rule.condition, rule.threshold)) {
             isBreached = true;
-            message = `Disk usage on mount ${maxDisk.mount} is high at ${triggerValue}% (threshold: ${rule.threshold}%)`;
+            message = `Disk usage on mount ${maxDisk.mount} is at ${triggerValue}% (threshold: ${rule.threshold}%)`;
           }
         }
 
