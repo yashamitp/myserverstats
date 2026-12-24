@@ -2,6 +2,14 @@ const MaintenanceWindow = require('../models/MaintenanceWindow');
 const AuditEvent = require('../models/AuditEvent');
 const { success, error } = require('../utils/response');
 
+function validateTimeRange(start, end) {
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return 'startTime and endTime must be valid dates';
+  }
+  if (end <= start) return 'endTime must be strictly after startTime';
+  return null;
+}
+
 // GET /api/v1/maintenance - List maintenance windows
 exports.getMaintenanceWindows = async (req, res, next) => {
   try {
@@ -36,9 +44,8 @@ exports.createMaintenanceWindow = async (req, res, next) => {
     const start = new Date(startTime);
     const end = new Date(endTime);
 
-    if (end <= start) {
-      return error(res, 'endTime must be strictly after startTime', 400);
-    }
+    const rangeError = validateTimeRange(start, end);
+    if (rangeError) return error(res, rangeError, 400);
 
     const now = new Date();
     let initialStatus = 'scheduled';
@@ -96,11 +103,16 @@ exports.updateMaintenanceWindow = async (req, res, next) => {
       status
     } = req.body;
 
+    const start = new Date(startTime === undefined ? window.startTime : startTime ?? NaN);
+    const end = new Date(endTime === undefined ? window.endTime : endTime ?? NaN);
+    const rangeError = validateTimeRange(start, end);
+    if (rangeError) return error(res, rangeError, 400);
+
     if (title) window.title = title.trim();
     if (description !== undefined) window.description = description;
     if (Array.isArray(serverIds)) window.serverIds = serverIds;
-    if (startTime) window.startTime = new Date(startTime);
-    if (endTime) window.endTime = new Date(endTime);
+    if (startTime !== undefined) window.startTime = start;
+    if (endTime !== undefined) window.endTime = end;
     if (suppressNotifications !== undefined) window.suppressNotifications = Boolean(suppressNotifications);
     if (status && ['scheduled', 'active', 'completed', 'cancelled'].includes(status)) {
       window.status = status;

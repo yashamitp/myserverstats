@@ -97,7 +97,21 @@ exports.updateRule = async (req, res, next) => {
       return error(res, 'Alert rule not found', 404);
     }
 
-    Object.assign(rule, req.body);
+    const { serverId } = req.body;
+    if (serverId !== undefined && serverId !== null) {
+      const server = await Server.findOne({ _id: serverId, tenantId: req.user.tenantId });
+      if (!server) {
+        return error(res, 'Specified server not found or access denied', 404);
+      }
+    }
+
+    const allowedFields = [
+      'serverId', 'name', 'metricType', 'condition', 'threshold',
+      'durationSec', 'severity', 'serviceName', 'isEnabled'
+    ];
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) rule[field] = req.body[field];
+    }
     await rule.save();
 
     return success(res, rule, 'Alert rule updated');

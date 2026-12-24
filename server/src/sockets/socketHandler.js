@@ -168,7 +168,7 @@ function initSocketHandlers(io) {
     socket.on('console:close', (data) => {
       const { sessionId } = data || {};
       if (sessionId) {
-        consoleSessionManager.closeSession(sessionId, 'User closed terminal');
+        consoleSessionManager.closeSession(sessionId, 'User closed terminal', socket.user.tenantId);
       }
     });
 

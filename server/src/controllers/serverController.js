@@ -44,6 +44,11 @@ exports.createServer = async (req, res, next) => {
     const resolvedPort = parseInt(port, 10) || (osDistro === 'windows' ? 3389 : 22);
     const resolvedMonitoringMethod = monitoringMethod || (osDistro === 'windows' ? (resolvedPort === 22 ? 'ssh' : 'rdp') : 'ssh');
 
+    const netCheck = await validateDestination(hostname, resolvedPort);
+    if (!netCheck.valid) {
+      return error(res, `Invalid host destination: ${netCheck.error}`, 400);
+    }
+
     // Encrypt sensitive credentials
     const credentials = {};
     if (authMethod === 'password' && password) {
@@ -133,18 +138,17 @@ exports.updateServer = async (req, res, next) => {
       keyPassphrase
     } = req.body;
 
-    if (name !== undefined) server.name = name;
-    if (osDistro !== undefined) {
-      if (!server.os) server.os = {};
-      server.os.distro = osDistro;
-    }
-    if (hostname !== undefined) {
-      const netCheck = await validateDestination(hostname, port || server.port || 22);
+    if (hostname !== undefined || port !== undefined) {
+      const netCheck = await validateDestination(
+        hostname === undefined ? server.hostname : hostname,
+        port === undefined ? server.port ?? 22 : port
+      );
       if (!netCheck.valid) {
         return error(res, `Invalid host destination: ${netCheck.error}`, 400);
       }
-      server.hostname = hostname;
     }
+    if (name !== undefined) server.name = name;
+    if (hostname !== undefined) server.hostname = hostname;
     if (port !== undefined) server.port = port;
     if (osDistro !== undefined) {
       server.os = server.os || {};
@@ -162,6 +166,9 @@ exports.updateServer = async (req, res, next) => {
     if (monitoringInterval !== undefined) server.monitoringInterval = monitoringInterval;
     if (isMonitoringEnabled !== undefined) server.isMonitoringEnabled = isMonitoringEnabled;
     if (username !== undefined) server.username = username;
+    if (authMethod !== undefined || password || privateKey) {
+      server.credentials = server.credentials || {};
+    }
     if (authMethod !== undefined) {
       server.authMethod = authMethod;
       // Prevent leaving contradictory credentials active when auth method switches

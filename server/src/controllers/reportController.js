@@ -37,7 +37,10 @@ exports.updateReportConfig = async (req, res, next) => {
 
     if (title) config.title = title.trim();
     if (frequency && ['daily', 'weekly'].includes(frequency)) config.frequency = frequency;
-    if (hour !== undefined) config.hour = Math.max(0, Math.min(23, parseInt(hour, 10) || 8));
+    if (hour !== undefined) {
+      const parsedHour = parseInt(hour, 10);
+      config.hour = Number.isNaN(parsedHour) ? 8 : Math.max(0, Math.min(23, parsedHour));
+    }
     if (timezone) config.timezone = timezone;
     if (Array.isArray(recipients)) config.recipients = recipients.map(r => r.trim().toLowerCase()).filter(Boolean);
     if (Array.isArray(serverIds)) config.serverIds = serverIds;

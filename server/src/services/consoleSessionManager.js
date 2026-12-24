@@ -276,9 +276,13 @@ class ConsoleSessionManager {
   /**
    * Close and clean up an active console session
    */
-  closeSession(sessionId, reason = 'User disconnected') {
+  closeSession(sessionId, reason = 'User disconnected', tenantId = null) {
     const session = this.sessions.get(sessionId);
     if (!session) return;
+    if (tenantId !== null && String(session.tenantId) !== String(tenantId)) {
+      logger.warn('console:close tenant mismatch', { sessionTenant: session.tenantId, requestTenant: tenantId });
+      return;
+    }
 
     if (session.idleTimer) clearTimeout(session.idleTimer);
     if (session.maxDurationTimer) clearTimeout(session.maxDurationTimer);
